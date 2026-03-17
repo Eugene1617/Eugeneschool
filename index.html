@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Eugenge Secondary School • Management System</title>
+  <style>
+    :root {
+      --bg-body: #f7fafc;
+      --bg-card: white;
+      --text-primary: #2d3748;
+      --text-secondary: #4a5568;
+      --primary: #2c5282;
+      --primary-dark: #1e3a5f;
+      --green: #38a169;
+      --yellow: #d69e2e;
+      --red: #e53e3e;
+      --gray: #718096;
+      --border: #e2e8f0;
+      --table-header: #edf2f7;
+      --hover: #f7fafc;
+      --shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #1a202c;
+      --bg-card: #2d3748;
+      --text-primary: #e2e8f0;
+      --text-secondary: #cbd5e0;
+      --primary: #63b3ed;
+      --primary-dark: #4299e1;
+      --green: #68d391;
+      --yellow: #f6e05e;
+      --red: #f56565;
+      --gray: #a0aec0;
+      --border: #4a5568;
+      --table-header: #4a5568;
+      --hover: #4a556830;
+      --shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background 0.5s ease, color 0.5s ease;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1.4rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      transition: all 0.4s ease;
+    }
+
+    header.scrolled {
+      padding: 0.9rem 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .header-left h1 {
+      font-size: 2.1rem;
+      margin: 0;
+      transition: font-size 0.4s ease;
+    }
+
+    header.scrolled .header-left h1 { font-size: 1.8rem; }
+
+    .subtitle { font-size: 1.05rem; opacity: 0.9; }
+
+    .theme-toggle {
+      background: rgba(255,255,255,0.25);
+      border: none;
+      color: white;
+      font-size: 1.4rem;
+      padding: 0.7rem 1.1rem;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover { background: rgba(255,255,255,0.4); transform: scale(1.1); }
+
+    nav {
+      background: var(--bg-card);
+      padding: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      justify-content: center;
+      position: sticky;
+      top: 60px;
+      z-index: 900;
+      transition: background 0.5s ease;
+    }
+
+    nav button {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    nav button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    nav button.active { background: var(--primary-dark); box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+
+    .container {
+      max-width: 1180px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .container.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section {
+      display: none;
+      background: var(--bg-card);
+      padding: 2.2rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      color: var(--text-primary);
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h2 {
+      color: var(--primary);
+      margin-bottom: 1.6rem;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 0.7rem;
+      font-size: 1.8rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1.05rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: border-color 0.3s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(44,82,130,0.15);
+    }
+
+    form { display: grid; gap: 1.2rem; max-width: 640px; }
+    label { font-weight: 600; color: var(--text-secondary); }
+    input, select {
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(44,82,130,0.1);
+    }
+
+    button[type="submit"], .btn-save, .btn-cancel {
+      padding: 0.9rem 1.8rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    button[type="submit"], .btn-save { background: var(--green); color: white; }
+    .btn-save:hover { background: #2f855a; transform: translateY(-1px); }
+
+    .btn-cancel { background: var(--gray); color: white; }
+    .btn-cancel:hover { background: #5a7184; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 1.6rem; }
+    th, td { padding: 1rem 1.2rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--table-header); color: var(--primary); font-weight: 600; }
+    tr:hover { background: var(--hover); transition: background 0.2s ease; }
+
+    .actions button {
+      padding: 0.5rem 1.1rem;
+      margin-right: 0.5rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .edit-btn   { background: var(--yellow); color: white; }
+    .edit-btn:hover   { background: #b88c1e; transform: translateY(-1px); }
+
+    .delete-btn { background: var(--red);    color: white; }
+    .delete-btn:hover { background: #c53030; transform: translateY(-1px); }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.4rem;
+      margin: 2.2rem 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      padding: 1.8rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    .card h3 { color: var(--primary); margin-bottom: 0.7rem; font-size: 1.2rem; }
+    .card .number { font-size: 2.8rem; font-weight: bold; color: var(--text-primary); }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--gray);
+      font-size: 0.95rem;
+      border-top: 1px solid var(--border);
+      margin-top: 4rem;
+    }
+
+    @media print {
+      header, nav, footer, .theme-toggle, .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .container, .section { box-shadow: none; background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<header id="main-header">
+  <div class="header-left">
+    <h1>Eugenge Secondary School</h1>
+    <div class="subtitle">Blantyre • School Management System</div>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" title="Toggle theme">🌙</button>
+</header>
+
+<nav>
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="students">Students</button>
+  <button data-tab="teachers">Teachers</button>
+  <button data-tab="attendance">Attendance</button>
+  <button data-tab="fees">Fees</button>
+</nav>
+
+<div class="container" id="main-container">
+
+  <section id="dashboard" class="section active">
+    <h2>School Overview</h2>
+    <div class="summary">
+      <div class="card"><h3>Total Students</h3><div class="number" id="total-students">0</div></div>
+      <div class="card"><h3>Total Teachers</h3><div class="number" id="total-teachers">0</div></div>
+      <div class="card"><h3>Fees Collected (MWK)</h3><div class="number" id="total-fees">0</div></div>
+      <div class="card"><h3>Today</h3><div class="number" id="today-date">-</div></div>
+    </div>
+    <button onclick="printReport()" style="margin-top:1.8rem; padding:1rem 2.2rem; background:var(--primary); color:white; border:none; border-radius:8px; cursor:pointer; font-size:1.1rem;">
+      Print School Report
+    </button>
+  </section>
+
+  <!-- Students Section -->
+  <section id="students" class="section">
+    <h2>Students Management</h2>
+
+    <div class="search-box" style="margin:1.8rem 0;">
+      <input type="text" id="student-search" placeholder="Search by name or class..." oninput="filterStudents()">
+    </div>
+
+    <form id="student-form" style="display:none;" data-mode="add">
+      <input type="hidden" id="edit-student-index">
+      <label>Full Name</label><input type="text" id="s-name" required>
+      <label>Class (e.g. Form 2)</label><input type="text" id="s-class" required>
+      <label>Gender</label>
+      <select id="s-gender" required>
+        <option value="">Select</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+      <label>Parent Phone</label><input type="tel" id="s-phone">
+      <div style="display:flex; gap:1.2rem; margin-top:1.2rem;">
+        <button type="submit" class="btn-save">Save Student</button>
+        <button type="button" class="btn-cancel" onclick="cancelEdit('student')">Cancel</button>
+      </div>
+    </form>
+
+    <button onclick="showAddStudentForm()" class="btn-save" style="margin:1.5rem 0; padding:0.9rem 1.8rem; font-size:1.05rem;">
+      + Add New Student
+    </button>
+
+    <table id="students-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Class</th><th>Gender</th><th>Phone</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Add Teachers, Attendance, Fees sections similarly -->
+
+</div>
+
+<footer>
+  Eugenge Secondary School Management System • Offline • 2025–2026
+</footer>
+
+<script>
+// ================================================
+// Theme + Fade + Scroll Effect
+// ================================================
+const themeToggle = document.getElementById('theme-toggle');
+const html = document.documentElement;
+const header = document.getElementById('main-header');
+const container = document.getElementById('main-container');
+
+function setTheme(theme) {
+  html.setAttribute('data-theme', theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('theme', theme);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('theme');
+  if (saved) {
+    setTheme(saved);
+  } else {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(prefersDark ? 'dark' : 'light');
+  }
+}
+
+themeToggle.addEventListener('click', () => {
+  const current = html.getAttribute('data-theme');
+  setTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+initTheme();
+
+// Scroll-based header shrink
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 80) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+});
+
+// Fade in main content after load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    container.classList.add('visible');
+  }, 300);
+});
+
+// ================================================
+// Basic Data & Dashboard (expand as needed)
+// ================================================
+const STORAGE_KEYS = {
+  students: 'eugenge_students',
+  teachers: 'eugenge_teachers',
+  // add more...
+};
+
+function loadData(key) { return JSON.parse(localStorage.getItem(STORAGE_KEYS[key])) || []; }
+function saveData(key, data) { localStorage.setItem(STORAGE_KEYS[key], JSON.stringify(data)); }
+
+function getToday() {
+  return new Date().toLocaleDateString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function updateDashboard() {
+  const students = loadData('students');
+  document.getElementById('total-students').textContent = students.length;
+  document.getElementById('total-teachers').textContent = loadData('teachers').length || 0;
+  document.getElementById('total-fees').textContent = "0"; // placeholder
+  document.getElementById('today-date').textContent = getToday();
+}
+
+// Students logic (minimal version - expand with your full code)
+let currentStudentFilter = '';
+
+function renderStudents(filter = '') {
+  currentStudentFilter = filter.toLowerCase();
+  const students = loadData('students');
+  const tbody = document.querySelector('#students-table tbody');
+  tbody.innerHTML = '';
+
+  students.forEach((s, i) => {
+    if (currentStudentFilter && !`${s.name} ${s.class}`.toLowerCase().includes(currentStudentFilter)) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${s.name}</td>
+      <td>${s.class}</td>
+      <td>${s.gender}</td>
+      <td>${s.phone || '-'}</td>
+      <td class="actions">
+        <button class="edit-btn" onclick="alert('Edit student #${i+1}')">Edit</button>
+        <button class="delete-btn" onclick="alert('Delete student #${i+1}')">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateDashboard();
+}
+
+function showAddStudentForm() {
+  document.getElementById('student-form').style.display = 'grid';
+}
+
+document.getElementById('student-form').addEventListener('submit', e => {
+  e.preventDefault();
+  // Add your save logic here
+  alert("Student saved (demo)");
+  e.target.style.display = 'none';
+  renderStudents();
+});
+
+function filterStudents() {
+  renderStudents(document.getElementById('student-search').value);
+}
+
+// Tabs
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Init
+renderStudents();
+updateDashboard();
+</script>
+
+</body>
+</html>
